@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "test:clipboard": "node --test scripts/copy-to-clipboard.test.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "convert:source": "node scripts/convert-source-material.mjs",
