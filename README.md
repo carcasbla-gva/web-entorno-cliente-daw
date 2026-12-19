@@ -19,13 +19,13 @@ Los seis temas aparecen numerados de abajo hacia arriba según el orden solicita
 
 **La extracción automática no es una conversión revisada.** Se encontraron 402 páginas con texto, pero no se verificó visualmente cada página. Tablas, listas, fragmentos de código, diagramas, imágenes y OCR pueden requerir reconstrucción o corrección manual. No marcar el material como completo antes del cotejo indicado en la lista de revisión.
 
-## GitHub Pages — publicación manual
+## GitHub Pages
 
-El sitio está configurado para `https://carcasbla-gva.github.io/web-entorno-cliente-daw/` (`site` y `base` en `astro.config.mjs`). No hay workflows de GitHub Actions.
+El sitio está configurado para `https://carcasbla-gva.github.io/web-entorno-cliente-daw/` (`site` y `base` en `astro.config.mjs`). El workflow `.github/workflows/deploy.yml` compila el sitio con Astro y lo publica automáticamente al subir cambios a `main`.
 
-1. Ejecutá `npm run build`; previsualizá con `npm run preview`.
-2. En la rama de publicación copiá **el contenido de `dist/`** a `docs/` y configurá Settings → Pages → Deploy from a branch → `/docs`. GitHub Pages no permite elegir una carpeta arbitraria `dist/` de la rama como origen.
-3. Verificá en Settings → Pages la URL y probá páginas e imágenes internas. No se publicó ni se subió nada desde este entorno.
+1. En GitHub, abrí Settings → Pages → Build and deployment y elegí `GitHub Actions` como origen.
+2. Subí los cambios a `main` o ejecutá manualmente `Deploy to GitHub Pages` desde la pestaña Actions.
+3. Verificá en Settings → Pages la URL y probá páginas e imágenes internas.
 
 ## Estructura
 
