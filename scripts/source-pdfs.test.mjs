@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { parse } from 'yaml';
+import { resolveSourcePath } from './copy-source-pdfs.mjs';
 
 const root = new URL('../', import.meta.url);
 const projectRoot = fileURLToPath(root);
@@ -18,6 +19,20 @@ for (const file of readdirSync(fileURLToPath(lessonsRoot)).filter((name) => name
     if (/\.pdf$/i.test(source)) sources.add(source);
   }
 }
+
+test('resolves source filenames with different Unicode normalization', () => {
+  const source = [...sources].find((item) => item.normalize('NFC') !== item.normalize('NFD'));
+  assert.ok(source, 'expected a referenced PDF with a normalization-sensitive name');
+
+  const sourceDirectory = path.dirname(path.resolve(projectRoot, source));
+  const expectedFileName = readdirSync(sourceDirectory).find((name) =>
+    name.normalize('NFC') === path.basename(source).normalize('NFC'));
+  assert.ok(expectedFileName, `expected to find ${source} in its source directory`);
+
+  const resolvedPath = resolveSourcePath(projectRoot, source);
+  assert.equal(resolvedPath, path.join(sourceDirectory, expectedFileName));
+  assert.ok(statSync(resolvedPath).isFile());
+});
 
 test('includes every referenced original PDF in the static site output', () => {
   assert.ok(sources.size > 0);
