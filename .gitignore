@@ -15,3 +15,6 @@ pnpm-debug.log*
 # OS and IDE
 .DS_Store
 .idea/
+
+# Source documents excluded from the project
+*.odt
