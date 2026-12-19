@@ -6,9 +6,10 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "dev": "node scripts/copy-source-pdfs.mjs && astro dev",
+    "build": "node scripts/copy-source-pdfs.mjs && astro build",
     "test:clipboard": "node --test scripts/copy-to-clipboard.test.mjs",
+    "test:source-pdfs": "node --test scripts/source-pdfs.test.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "convert:source": "node scripts/convert-source-material.mjs",
