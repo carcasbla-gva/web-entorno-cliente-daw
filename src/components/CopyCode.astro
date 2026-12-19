@@ -1,0 +1,15 @@
+<script>
+  document.querySelectorAll('pre').forEach((pre) => {
+    if (pre.querySelector('button.copy-code')) return;
+    const button = document.createElement('button');
+    button.className = 'copy-code absolute right-3 top-3 rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-medium text-muted hover:text-ink';
+    button.type = 'button'; button.textContent = 'Copiar código'; button.setAttribute('aria-label', 'Copiar bloque de código');
+    pre.classList.add('relative'); pre.append(button);
+    button.addEventListener('click', async () => {
+      const code = pre.querySelector('code')?.innerText || '';
+      try { await navigator.clipboard.writeText(code); button.textContent = 'Copiado'; }
+      catch { button.textContent = 'No se pudo copiar'; }
+      window.setTimeout(() => { button.textContent = 'Copiar código'; }, 1800);
+    });
+  });
+</script>

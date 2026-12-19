@@ -1,0 +1,352 @@
+[
+  {
+    "topic": 1,
+    "source": "Herramientas Frontend/Practica/PRACTICA1-HERRAMIENTAS-FRONTEND-DIURNO-2020.pdf",
+    "output": "src/data/transcriptions/tema-1-practica1-herramientas-frontend-diurno-2020.md",
+    "type": "practice",
+    "kind": "primary",
+    "pages": 3,
+    "extractedPages": 3,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 1,
+    "source": "Herramientas Frontend/Practica/PREGUNTAS-HERRAMIENTAS FRONT-END(1).pdf",
+    "output": "src/data/transcriptions/tema-1-preguntas-herramientas-front-end-1.md",
+    "type": "practice",
+    "kind": "primary",
+    "pages": 2,
+    "extractedPages": 2,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 1,
+    "source": "Herramientas Frontend/Teoria/Herramientas front-end.pdf",
+    "output": "src/data/transcriptions/tema-1-herramientas-front-end.md",
+    "type": "theory",
+    "kind": "primary",
+    "pages": 1,
+    "extractedPages": 1,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 2,
+    "source": "JavaScript/Practicas/ANEXO-PRACTICA3-JAVASCRIPT-DIURNO.pdf",
+    "output": "src/data/transcriptions/tema-2-anexo-practica3-javascript-diurno.md",
+    "type": "practice",
+    "kind": "supplement",
+    "pages": 3,
+    "extractedPages": 3,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 2,
+    "source": "JavaScript/Practicas/ANEXO-PRACTICA4-JAVASCRIPT-DIURNO.pdf",
+    "output": "src/data/transcriptions/tema-2-anexo-practica4-javascript-diurno.md",
+    "type": "practice",
+    "kind": "supplement",
+    "pages": 3,
+    "extractedPages": 3,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 2,
+    "source": "JavaScript/Practicas/AVANZADO-PRACTICA2-JAVASCRIPT-DIURNO-1415.pdf",
+    "output": "src/data/transcriptions/tema-2-avanzado-practica2-javascript-diurno-1415.md",
+    "type": "practice",
+    "kind": "supplement",
+    "pages": 3,
+    "extractedPages": 3,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 2,
+    "source": "JavaScript/Practicas/PRACTICA1-JAVASCRIPT-DIURNO.pdf",
+    "output": "src/data/transcriptions/tema-2-practica1-javascript-diurno.md",
+    "type": "practice",
+    "kind": "primary",
+    "pages": 5,
+    "extractedPages": 5,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 2,
+    "source": "JavaScript/Practicas/PRACTICA2-JAVASCRIPT-DIURNO-1415.pdf",
+    "output": "src/data/transcriptions/tema-2-practica2-javascript-diurno-1415.md",
+    "type": "practice",
+    "kind": "primary",
+    "pages": 8,
+    "extractedPages": 8,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 2,
+    "source": "JavaScript/Practicas/PRACTICA3-JAVASCRIPT-DIURNO.pdf",
+    "output": "src/data/transcriptions/tema-2-practica3-javascript-diurno.md",
+    "type": "practice",
+    "kind": "primary",
+    "pages": 9,
+    "extractedPages": 9,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 2,
+    "source": "JavaScript/Practicas/PRACTICA4-JAVASCRIPT-PRESENCIAL.pdf",
+    "output": "src/data/transcriptions/tema-2-practica4-javascript-presencial.md",
+    "type": "practice",
+    "kind": "primary",
+    "pages": 4,
+    "extractedPages": 4,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 2,
+    "source": "JavaScript/Practicas/PRACTICA5-JAVASCRIPT-PRESENCIAL.pdf",
+    "output": "src/data/transcriptions/tema-2-practica5-javascript-presencial.md",
+    "type": "practice",
+    "kind": "primary",
+    "pages": 4,
+    "extractedPages": 4,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 2,
+    "source": "JavaScript/Teoria/AMPLIACIÓN EVENTOS.pdf",
+    "output": "src/data/transcriptions/tema-2-ampliacion-eventos.md",
+    "type": "theory",
+    "kind": "supplement",
+    "pages": 13,
+    "extractedPages": 13,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 2,
+    "source": "JavaScript/Teoria/Atributos en DOM.pdf",
+    "output": "src/data/transcriptions/tema-2-atributos-en-dom.md",
+    "type": "theory",
+    "kind": "supplement",
+    "pages": 5,
+    "extractedPages": 5,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 2,
+    "source": "JavaScript/Teoria/Curso de JavaScript.pdf",
+    "output": "src/data/transcriptions/tema-2-curso-de-javascript.md",
+    "type": "theory",
+    "kind": "primary",
+    "pages": 48,
+    "extractedPages": 48,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 2,
+    "source": "JavaScript/Teoria/DOM.PDF",
+    "output": "src/data/transcriptions/tema-2-dom.md",
+    "type": "theory",
+    "kind": "primary",
+    "pages": 1,
+    "extractedPages": 1,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 2,
+    "source": "JavaScript/Teoria/Expresiones regulares-1.pdf",
+    "output": "src/data/transcriptions/tema-2-expresiones-regulares-1.md",
+    "type": "theory",
+    "kind": "primary",
+    "pages": 8,
+    "extractedPages": 8,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 2,
+    "source": "JavaScript/Teoria/introduccion JavaScript.pdf",
+    "output": "src/data/transcriptions/tema-2-introduccion-javascript.md",
+    "type": "theory",
+    "kind": "primary",
+    "pages": 135,
+    "extractedPages": 135,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 2,
+    "source": "JavaScript/Teoria/Tablas HTML en DOM.pdf",
+    "output": "src/data/transcriptions/tema-2-tablas-html-en-dom.md",
+    "type": "theory",
+    "kind": "supplement",
+    "pages": 4,
+    "extractedPages": 4,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 3,
+    "source": "JQuery/Practicas/PRACTICA 4-JQUERY-DIURNO(JQUERY-PLUGINS Y WIDGETS)20-21.pdf",
+    "output": "src/data/transcriptions/tema-3-practica-4-jquery-diurno-jquery-plugins-y-widgets-20-21.md",
+    "type": "practice",
+    "kind": "primary",
+    "pages": 4,
+    "extractedPages": 4,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 3,
+    "source": "JQuery/Practicas/PRACTICA1-JQUERY.pdf",
+    "output": "src/data/transcriptions/tema-3-practica1-jquery.md",
+    "type": "practice",
+    "kind": "primary",
+    "pages": 5,
+    "extractedPages": 5,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 3,
+    "source": "JQuery/Practicas/PRACTICA2-JQUERY-DIURNO-ANEXO JQUERY-AJAX).pdf",
+    "output": "src/data/transcriptions/tema-3-practica2-jquery-diurno-anexo-jquery-ajax.md",
+    "type": "practice",
+    "kind": "supplement",
+    "pages": 3,
+    "extractedPages": 3,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 3,
+    "source": "JQuery/Practicas/PRACTICA2-JQUERY-DIURNO(JQUERY-AJAX)-2020.pdf",
+    "output": "src/data/transcriptions/tema-3-practica2-jquery-diurno-jquery-ajax-2020.md",
+    "type": "practice",
+    "kind": "primary",
+    "pages": 5,
+    "extractedPages": 5,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 3,
+    "source": "JQuery/Practicas/PRACTICA3-JQUERY-DIURNO(JQUERY-EFECTOS).pdf",
+    "output": "src/data/transcriptions/tema-3-practica3-jquery-diurno-jquery-efectos.md",
+    "type": "practice",
+    "kind": "primary",
+    "pages": 5,
+    "extractedPages": 5,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 3,
+    "source": "JQuery/Teoria/Ejemplo radiobuttons en jQuery.pdf",
+    "output": "src/data/transcriptions/tema-3-ejemplo-radiobuttons-en-jquery.md",
+    "type": "theory",
+    "kind": "supplement",
+    "pages": 1,
+    "extractedPages": 1,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 3,
+    "source": "JQuery/Teoria/enlacesdeinteresjquery.pdf",
+    "output": "src/data/transcriptions/tema-3-enlacesdeinteresjquery.md",
+    "type": "theory",
+    "kind": "links",
+    "pages": 1,
+    "extractedPages": 1,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 3,
+    "source": "JQuery/Teoria/jQuery.pdf",
+    "output": "src/data/transcriptions/tema-3-jquery.md",
+    "type": "theory",
+    "kind": "primary",
+    "pages": 96,
+    "extractedPages": 96,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 4,
+    "source": "Ajax/Practicas/PRACTICA1-AJAX.pdf",
+    "output": "src/data/transcriptions/tema-4-practica1-ajax.md",
+    "type": "practice",
+    "kind": "primary",
+    "pages": 8,
+    "extractedPages": 8,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 4,
+    "source": "Ajax/Practicas/PRACTICA2-AJAX-2015-2016.pdf",
+    "output": "src/data/transcriptions/tema-4-practica2-ajax-2015-2016.md",
+    "type": "practice",
+    "kind": "primary",
+    "pages": 3,
+    "extractedPages": 3,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 4,
+    "source": "Ajax/Teoria/Enlaces de Interes.pdf",
+    "output": "src/data/transcriptions/tema-4-enlaces-de-interes.md",
+    "type": "theory",
+    "kind": "links",
+    "pages": 1,
+    "extractedPages": 1,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 4,
+    "source": "Ajax/Teoria/enlacesinteres-ajax.pdf",
+    "output": "src/data/transcriptions/tema-4-enlacesinteres-ajax.md",
+    "type": "theory",
+    "kind": "links",
+    "pages": 1,
+    "extractedPages": 1,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 5,
+    "source": "Typescript/Practica/PRACTICA1-TYPESCRIPT-DIURNO.pdf",
+    "output": "src/data/transcriptions/tema-5-practica1-typescript-diurno.md",
+    "type": "practice",
+    "kind": "primary",
+    "pages": 4,
+    "extractedPages": 4,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 5,
+    "source": "Typescript/Teoria/Teoriageneralbloque4.pdf",
+    "output": "src/data/transcriptions/tema-5-teoriageneralbloque4.md",
+    "type": "theory",
+    "kind": "primary",
+    "pages": 1,
+    "extractedPages": 1,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 5,
+    "source": "Typescript/Teoria/TypeScript.pdf",
+    "output": "src/data/transcriptions/tema-5-typescript.md",
+    "type": "theory",
+    "kind": "primary",
+    "pages": 1,
+    "extractedPages": 1,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 6,
+    "source": "Angular/Practica/PRACTICA1-ANGULAR.pdf",
+    "output": "src/data/transcriptions/tema-6-practica1-angular.md",
+    "type": "practice",
+    "kind": "primary",
+    "pages": 3,
+    "extractedPages": 3,
+    "status": "text-extracted-review-required"
+  },
+  {
+    "topic": 6,
+    "source": "Angular/Teoria/Enlaces de interes-Angular.pdf",
+    "output": "src/data/transcriptions/tema-6-enlaces-de-interes-angular.md",
+    "type": "theory",
+    "kind": "links",
+    "pages": 1,
+    "extractedPages": 1,
+    "status": "text-extracted-review-required"
+  }
+]

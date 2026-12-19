@@ -1,0 +1,18 @@
+---
+import { ArrowDown, ArrowRight, BookOpen, GraduationCap, Layers3, PencilRuler } from '@lucide/astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { topics } from '../data/topics';
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const iconMap = { Wrench: PencilRuler, Braces: BookOpen, Code2: BookOpen, RefreshCw: Layers3, FileCode2: BookOpen, Layers3: GraduationCap };
+---
+<SiteLayout>
+  <section class="relative overflow-hidden rounded-[2rem] border border-line bg-white px-7 py-12 shadow-sm dark:bg-[#211c29] md:px-12 md:py-16">
+    <div class="absolute -right-10 -top-20 h-72 w-72 rounded-full bg-rose-soft/80 blur-3xl" aria-hidden="true"></div><div class="absolute right-40 top-28 h-48 w-48 rounded-full bg-violet-soft/80 blur-3xl" aria-hidden="true"></div>
+    <div class="relative max-w-3xl"><span class="inline-flex items-center gap-2 rounded-full bg-violet-soft px-3 py-1.5 text-xs font-semibold tracking-wide text-violet">CICLO FORMATIVO · DAW</span><h1 class="mt-6 font-display text-4xl font-bold leading-tight tracking-tight md:text-6xl">Aprendé a crear experiencias <span class="text-violet">web</span></h1><p class="mt-5 max-w-2xl text-lg leading-8 text-muted">Tu espacio de consulta para Entorno Cliente. Encontrá los contenidos teóricos y prácticos organizados por tema, siempre a mano durante el curso.</p><a href="#temas" class="mt-8 inline-flex items-center gap-2 rounded-2xl bg-[#6d28d9] px-5 py-3 font-semibold text-white transition hover:bg-[#5b21b6] focus-visible:outline-offset-4">Explorar los temas <ArrowDown size={18}/></a><p class="mt-4 text-sm text-muted">Plataforma de consulta · Las actividades se entregan en Aules</p></div>
+  </section>
+  <section id="temas" class="py-14"><div class="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p class="text-sm font-semibold uppercase tracking-widest text-violet">Recorrido de aprendizaje</p><h2 class="mt-2 font-display text-3xl font-bold">Los seis temas</h2></div><p class="max-w-md text-sm leading-6 text-muted">Elegí un tema para consultar sus contenidos de teoría y práctica.</p></div>
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {topics.map((topic) => { const Icon = iconMap[topic.icon]; return <a href={`${base}tema/${topic.id}/`} class="group rounded-3xl border border-line bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg dark:bg-[#211c29]"><div class="flex items-start justify-between"><span class="font-display text-sm font-bold text-rose">TEMA {String(topic.id).padStart(2,'0')}</span><span class="rounded-2xl bg-violet-soft p-3 text-violet"><Icon size={22} strokeWidth={1.8}/></span></div><h3 class="mt-5 font-display text-xl font-bold">{topic.title}</h3><p class="mt-2 min-h-12 text-sm leading-6 text-muted">{topic.description}</p><span class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-violet">Ver contenidos <ArrowRight size={16} className="transition group-hover:translate-x-1"/></span></a> })}
+    </div>
+  </section>
+</SiteLayout>
