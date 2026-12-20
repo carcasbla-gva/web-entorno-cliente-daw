@@ -39,10 +39,54 @@ test('marks numbered practice prompts as exercise headings', () => {
   assert.doesNotMatch(prepared, /INTRODUCCIÓN|Copied explanation/);
 });
 
-test('leaves theory content unchanged', () => {
+test('leaves theory prose unchanged', () => {
   const markdown = 'PRACTICA 1- INTRODUCCIÓN A AJAX\n';
 
   assert.equal(prepareLessonContent(markdown, 'theory'), markdown);
+});
+
+test('formats JavaScript examples in theory transcriptions as code blocks', async () => {
+  const markdown = [
+    'Sintaxis de una función:',
+    '',
+    'function saludar() {',
+    '    alert("Hola");',
+    '}',
+    '',
+    'Este párrafo explica cómo llamar a la función.',
+  ].join('\n');
+  const prepared = prepareLessonContent(markdown, 'theory');
+  const html = await marked.parse(prepared);
+
+  assert.match(html, /<pre><code class="language-javascript">[\s\S]*function saludar\(\)/);
+  assert.match(html, /alert\(&quot;Hola&quot;\);/);
+  assert.match(html, /Este párrafo explica cómo llamar a la función\./);
+  assert.match(html, /<\/code><\/pre>\s*<p>Este párrafo explica/);
+});
+
+test('formats escaped HTML examples from source PDFs as code blocks', async () => {
+  const markdown = [
+    'Ejemplo de estructura HTML:',
+    '',
+    '&lt;html>',
+    '  &lt;body>',
+    '  &lt;/body>',
+    '&lt;/html>',
+  ].join('\n');
+  const prepared = prepareLessonContent(markdown, 'theory');
+  const html = await marked.parse(prepared);
+
+  assert.match(html, /<pre><code class="language-html">[\s\S]*&lt;html&gt;/);
+  assert.match(html, /&lt;body&gt;/);
+});
+
+test('formats code examples in actual source PDF transcriptions', async () => {
+  const javascript = await marked.parse(prepareLessonContent(readLessonBody('tema-2-theory-03.md'), 'theory'));
+  const dom = await marked.parse(prepareLessonContent(readLessonBody('tema-2-theory-07.md'), 'theory'));
+
+  assert.match(javascript, /<pre><code class="language-html">[\s\S]*&lt;html&gt;/);
+  assert.match(javascript, /<pre><code class="language-javascript">[\s\S]*function nombre_funcion/);
+  assert.match(dom, /<pre><code class="language-javascript">[\s\S]*var tabla = document\.getElementById/);
 });
 
 test('formats hyphenated exercise numbers with clear headings', async () => {
@@ -124,6 +168,19 @@ test('provides a concise summary for every source theory document', () => {
 test('shows a presentation on each of the six topic pages', () => {
   for (let topic = 1; topic <= 6; topic += 1) {
     assert.match(readBuiltPage(`tema/${topic}/index.html`), /Presentación del tema/, `topic ${topic} needs a presentation`);
+  }
+});
+
+test('presents each topic as one integrated overview without repeated focus cards', () => {
+  assert.doesNotMatch(readBuiltPage('index.html'), /Vas a ver:/);
+
+  for (let topic = 1; topic <= 6; topic += 1) {
+    const page = readBuiltPage(`tema/${topic}/index.html`);
+    const presentation = page.match(/<section[^>]*aria-labelledby="topic-presentation-heading">([\s\S]*?)<\/section>/)?.[1];
+
+    assert.ok(presentation, `topic ${topic} needs a presentation section`);
+    assert.equal((presentation.match(/<p\b/g) ?? []).length, 2, `topic ${topic} should have one overview paragraph`);
+    assert.doesNotMatch(presentation, /Vas a ver|<ul\b/, `topic ${topic} should not show repeated focus cards`);
   }
 });
 

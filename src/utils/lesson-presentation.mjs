@@ -2,9 +2,86 @@ const exerciseStart = /^\s*(?:Ejercicios?(?:\s+a realizar)?\s*:|Los ejercicios q
 const administrationHeading = /^\s*(?:MATERIALES|CRITERIOS DE EVALUACI[ÓO]N|FORMATO DE ENTREGA|FECHA DE ENTREGA|BIBLIOGRAF[IÍ]A Y OTROS RECURSOS)\b/i;
 const numberedExercise = /^[ \t]*(\d+)(?:\s*(?:º|°)\s*)?\s*(?:[.)]|[-–—])?\s*[-–—]?\s*(\S.*)$/;
 const pageMarker = /^\s*(?:>\s*)?P[ÁA]GINA\s+\d+\s*(?:·|DE\b)/i;
+const markdownFence = /^\s*(`{3,}|~{3,})/;
+const codePatterns = [
+  { language: 'html', pattern: /^\s*(?:&lt;|<)\s*\/?(?:[a-z][\w:-]*|!doctype)\b/i },
+  { language: 'javascript', pattern: /^\s*(?:(?:async\s+)?function\b|(?:var|let|const|class|interface|type)\s+|(?:if|for|while|switch|catch|try)\s*\(|return\b|(?:alert|prompt|confirm|console\.|document\.|window\.|XMLHttpRequest\b|addEventListener\b|setTimeout\b|setInterval\b|new\s+[A-Z]\w*\b)|[$\w.[\]'"`]+\s*\([^)]*\)\s*;?\s*$|[$\w.[\]'"`]+\s*(?:=|\+=|-=|\+\+|--)\s*.+;?\s*$|\/\/|\/\*|\*\/|[{}]\s*;?\s*$)/ },
+  { language: 'css', pattern: /^\s*(?:[.#]?[\w-]+(?:\s*[>+~]\s*[.#]?[\w-]+)*\s*\{|[\w-]+\s*:\s*[^:;]+;\s*$)/ },
+];
+
+function codeLanguage(line) {
+  return codePatterns.find(({ pattern }) => pattern.test(line))?.language;
+}
+
+function isCodeContinuation(line) {
+  return /^\s*[\w:-]+\s*=\s*[^=].*[)>;]\s*$/.test(line)
+    || /^\s*(?:else\s*\{|\}\s*else\s*\{|\}\s*catch\b|\}\s*finally\b|[,;)]\s*)$/.test(line);
+}
+
+function decodeCodeEntities(line) {
+  return line.replace(/&(?:lt|gt|amp|quot|#39);/gi, (entity) => ({
+    '&lt;': '<', '&gt;': '>', '&amp;': '&', '&quot;': '"', '&#39;': "'",
+  })[entity.toLowerCase()] ?? entity);
+}
+
+function removeCommonIndent(lines) {
+  const indents = lines.filter((line) => line.trim()).map((line) => line.match(/^[ \t]*/)[0].length);
+  const commonIndent = Math.min(...indents);
+
+  return lines.map((line) => line.trim() ? line.slice(commonIndent).replace(/[ \t]+$/, '') : '');
+}
+
+function formatCodeExamples(content) {
+  const lines = content.split('\n');
+  const formatted = [];
+
+  for (let index = 0; index < lines.length;) {
+    const fence = lines[index].match(markdownFence);
+    if (fence) {
+      const marker = fence[1][0];
+      do {
+        formatted.push(lines[index]);
+        index += 1;
+      } while (index < lines.length && !(lines[index].match(markdownFence)?.[1][0] === marker));
+      if (index < lines.length) {
+        formatted.push(lines[index]);
+        index += 1;
+      }
+      continue;
+    }
+
+    const language = codeLanguage(lines[index]);
+    if (!language) {
+      formatted.push(lines[index]);
+      index += 1;
+      continue;
+    }
+
+    const codeLines = [lines[index]];
+    index += 1;
+    while (index < lines.length && !markdownFence.test(lines[index]) && !pageMarker.test(lines[index])) {
+      if (!lines[index].trim()) {
+        if (index + 1 < lines.length && codeLanguage(lines[index + 1])) {
+          codeLines.push('');
+          index += 1;
+          continue;
+        }
+        break;
+      }
+      if (!codeLanguage(lines[index]) && !isCodeContinuation(lines[index])) break;
+      codeLines.push(lines[index]);
+      index += 1;
+    }
+
+    if (formatted.length && formatted.at(-1).trim()) formatted.push('');
+    formatted.push(`\`\`\`${language}`, ...removeCommonIndent(codeLines).map(decodeCodeEntities), '\`\`\`', '');
+  }
+
+  return formatted.join('\n');
+}
 
 export function prepareLessonContent(content, type) {
-  if (type !== 'practice') return content;
+  if (type !== 'practice') return formatCodeExamples(content);
 
   const lines = content.split('\n');
   const start = lines.findIndex((line) => exerciseStart.test(line));
