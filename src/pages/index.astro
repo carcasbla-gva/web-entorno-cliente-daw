@@ -10,9 +10,96 @@ const iconMap = { Wrench: PencilRuler, Braces: BookOpen, Code2: BookOpen, Refres
     <div class="absolute -right-10 -top-20 h-72 w-72 rounded-full bg-rose-soft/80 blur-3xl" aria-hidden="true"></div><div class="absolute right-40 top-28 h-48 w-48 rounded-full bg-violet-soft/80 blur-3xl" aria-hidden="true"></div>
     <div class="relative max-w-3xl"><span class="inline-flex items-center gap-2 rounded-full bg-violet-soft px-3 py-1.5 text-xs font-semibold tracking-wide text-violet">CICLO FORMATIVO · DAW</span><h1 class="mt-6 font-display text-4xl font-bold leading-tight tracking-tight md:text-6xl">Aprendé a crear experiencias <span class="text-violet">web</span></h1><p class="mt-5 max-w-2xl text-lg leading-8 text-muted">Tu espacio de consulta para Entorno Cliente. Encontrá los contenidos teóricos y prácticos organizados por tema, siempre a mano durante el curso.</p><a href="#temas" class="mt-8 inline-flex items-center gap-2 rounded-2xl bg-[#6d28d9] px-5 py-3 font-semibold text-white transition hover:bg-[#5b21b6] focus-visible:outline-offset-4">Explorar los temas <ArrowDown size={18}/></a><p class="mt-4 text-sm text-muted">Plataforma de consulta · Las actividades se entregan en Aules</p></div>
   </section>
+  <section class="mt-8 rounded-3xl border border-line bg-white p-6 shadow-sm dark:bg-[#211c29] md:p-8" aria-labelledby="search-heading">
+    <div class="max-w-3xl">
+      <p class="text-sm font-semibold uppercase tracking-widest text-violet">Consulta rápida</p>
+      <h2 class="mt-2 font-display text-2xl font-bold" id="search-heading">Buscar temas y conceptos</h2>
+      <p class="mt-2 text-sm leading-6 text-muted">Encontrá un tema, concepto o documento en los apuntes y abrí directamente el material relacionado.</p>
+      <label class="mt-5 block text-sm font-semibold" for="content-search">Tema o concepto</label>
+      <input id="content-search" class="mt-2 w-full rounded-2xl border border-line bg-paper px-4 py-3 text-ink shadow-sm outline-none transition placeholder:text-muted focus:border-violet focus:ring-2 focus:ring-violet/20" type="search" autocomplete="off" placeholder="Ej.: Angular, eventos, XMLHttpRequest" aria-controls="search-results" aria-describedby="search-help" />
+      <p class="mt-2 text-xs leading-5 text-muted" id="search-help">La búsqueda no distingue mayúsculas ni tildes y revisa el contenido de los documentos.</p>
+      <p class="mt-4 text-sm text-muted" id="search-status" role="status" aria-live="polite" aria-atomic="true">Escribí un tema o concepto para empezar.</p>
+      <ul class="mt-4 grid gap-3 sm:grid-cols-2" id="search-results" aria-label="Resultados de búsqueda" hidden></ul>
+    </div>
+  </section>
   <section id="temas" class="py-14"><div class="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p class="text-sm font-semibold uppercase tracking-widest text-violet">Recorrido de aprendizaje</p><h2 class="mt-2 font-display text-3xl font-bold">Los seis temas</h2></div><p class="max-w-md text-sm leading-6 text-muted">Elegí un tema para consultar sus contenidos de teoría y práctica.</p></div>
     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {topics.map((topic) => { const Icon = iconMap[topic.icon]; return <a href={`${base}tema/${topic.id}/`} class="group rounded-3xl border border-line bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg dark:bg-[#211c29]"><div class="flex items-start justify-between"><span class="font-display text-sm font-bold text-rose">TEMA {String(topic.id).padStart(2,'0')}</span><span class="rounded-2xl bg-violet-soft p-3 text-violet"><Icon size={22} strokeWidth={1.8}/></span></div><h3 class="mt-5 font-display text-xl font-bold">{topic.title}</h3><p class="mt-3 min-h-12 text-sm leading-6 text-muted">{topic.presentation}</p><span class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-violet">Ver contenidos <ArrowRight size={16} className="transition group-hover:translate-x-1"/></span></a> })}
     </div>
   </section>
 </SiteLayout>
+
+<script>
+  import { searchEntries } from '../utils/search.mjs';
+
+  const searchInput = document.querySelector('#content-search');
+  const searchStatus = document.querySelector('#search-status');
+  const searchResults = document.querySelector('#search-results');
+  const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+
+  if (searchInput instanceof HTMLInputElement && searchStatus && searchResults) {
+    let searchIndexRequest;
+
+    searchInput.addEventListener('input', async () => {
+      const query = searchInput.value.trim();
+      if (!query) {
+        searchResults.replaceChildren();
+        searchResults.hidden = true;
+        searchResults.removeAttribute('aria-busy');
+        searchStatus.textContent = 'Escribí un tema o concepto para empezar.';
+        return;
+      }
+
+      searchStatus.textContent = 'Buscando en temas y documentos…';
+      searchResults.setAttribute('aria-busy', 'true');
+
+      try {
+        searchIndexRequest ??= fetch(`${base}search-index.json`).then((response) => {
+          if (!response.ok) throw new Error('No se pudo cargar el índice de búsqueda.');
+          return response.json();
+        }).catch((error) => {
+          searchIndexRequest = undefined;
+          throw error;
+        });
+        const index = await searchIndexRequest;
+        if (searchInput.value.trim() !== query) return;
+
+        const matches = searchEntries(index, query);
+        const visibleMatches = matches.slice(0, 12);
+        searchResults.replaceChildren(...visibleMatches.map((entry) => {
+          const item = document.createElement('li');
+          const link = document.createElement('a');
+          const category = document.createElement('span');
+          const title = document.createElement('span');
+          const excerpt = document.createElement('span');
+
+          link.href = entry.href;
+          link.className = 'block h-full rounded-2xl border border-line p-4 transition hover:border-violet hover:bg-violet-soft/30 focus-visible:outline-2 focus-visible:outline-violet';
+          category.className = 'block text-xs font-semibold uppercase tracking-wide text-violet';
+          category.textContent = `${entry.topicTitle} · ${entry.category}`;
+          title.className = 'mt-2 block font-semibold text-ink';
+          title.textContent = entry.title;
+          excerpt.className = 'mt-2 line-clamp-3 block text-sm leading-6 text-muted';
+          excerpt.textContent = entry.excerpt;
+          link.append(category, title, excerpt);
+          item.append(link);
+          return item;
+        }));
+        searchResults.hidden = visibleMatches.length === 0;
+        searchResults.removeAttribute('aria-busy');
+
+        if (!matches.length) {
+          searchStatus.textContent = `No se encontraron resultados para «${query}».`;
+        } else if (matches.length > visibleMatches.length) {
+          searchStatus.textContent = `Se encontraron ${matches.length} resultados. Mostrando los primeros ${visibleMatches.length}.`;
+        } else {
+          searchStatus.textContent = matches.length === 1 ? 'Se encontró 1 resultado.' : `Se encontraron ${matches.length} resultados.`;
+        }
+      } catch {
+        if (searchInput.value.trim() !== query) return;
+        searchResults.removeAttribute('aria-busy');
+        searchStatus.textContent = 'No se pudo cargar la búsqueda. Volvé a intentarlo.';
+      }
+    });
+  }
+</script>
