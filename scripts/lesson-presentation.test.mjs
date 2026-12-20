@@ -34,13 +34,13 @@ test('marks numbered practice prompts as exercise headings', () => {
   ].join('\n');
   const prepared = prepareLessonContent(markdown, 'practice');
 
-  assert.match(prepared, /^### 🧩 Ejercicio 1$/m);
-  assert.match(prepared, /^### 🧩 Ejercicio 2$/m);
+  assert.match(prepared, /^### Ejercicio 1$/m);
+  assert.match(prepared, /^### Ejercicio 2$/m);
   assert.doesNotMatch(prepared, /INTRODUCCIÓN|Copied explanation/);
 });
 
-test('leaves theory prose unchanged', () => {
-  const markdown = 'PRACTICA 1- INTRODUCCIÓN A AJAX\n';
+test('leaves ordinary theory prose unchanged', () => {
+  const markdown = 'JavaScript se ejecuta en el navegador cuando ocurre un evento.\n';
 
   assert.equal(prepareLessonContent(markdown, 'theory'), markdown);
 });
@@ -83,6 +83,7 @@ test('formats escaped HTML examples from source PDFs as code blocks', async () =
 test('formats code examples in actual source PDF transcriptions', async () => {
   const javascript = await marked.parse(prepareLessonContent(readLessonBody('tema-2-theory-03.md'), 'theory'));
   const dom = await marked.parse(prepareLessonContent(readLessonBody('tema-2-theory-07.md'), 'theory'));
+  const attributes = prepareLessonContent(readLessonBody('tema-2-theory-02.md'), 'theory');
   const htmlExamples = prepareLessonContent(readLessonBody('tema-2-theory-05.md'), 'theory');
   const jquery = prepareLessonContent(readLessonBody('tema-3-theory-03.md'), 'theory');
   const htmlCodeBlocks = [...htmlExamples.matchAll(/```html\n([\s\S]*?)\n```/g)].map((match) => match[1]);
@@ -92,6 +93,12 @@ test('formats code examples in actual source PDF transcriptions', async () => {
   assert.match(javascript, /<pre><code class="language-html">[\s\S]*&lt;html&gt;/);
   assert.match(javascript, /<pre><code class="language-javascript">[\s\S]*function nombre_funcion/);
   assert.match(dom, /<pre><code class="language-javascript">[\s\S]*var tabla = document\.getElementById/);
+  const attributeCodeBlocks = [...attributes.matchAll(/```javascript\n([\s\S]*?)\n```/g)].map((match) => match[1]);
+  assert.ok(attributeCodeBlocks.some((block) => block.includes('p.attributes.getNamedItem("id").nodeValue = "preintroduccion";')),
+    'DOM attribute assignments should be included in JavaScript code blocks');
+  assert.ok(attributeCodeBlocks.some((block) => block.includes('else if(elemento.currentStyle) {')
+    && block.includes('valor = elemento.currentStyle[propiedadCss];')),
+  'else-if branches should remain in their JavaScript code block');
   assert.ok(jqueryCodeBlocks.some((block) => block.includes('$("#capa").mouseenter(function(evento){')
     && block.includes('$("#mensaje").css("display", "block");')
     && block.includes('$("#capa").mouseleave(function(evento){')
@@ -108,9 +115,10 @@ test('formats hyphenated exercise numbers with clear headings', async () => {
   const prepared = prepareLessonContent(markdown, 'practice');
   const html = await marked.parse(prepared);
 
-  assert.match(prepared, /^### 🧩 Ejercicio 1\n\nCrear una aplicación\.$/m);
-  assert.match(prepared, /^### 🧩 Ejercicio 2\n\nModificar el componente\.$/m);
-  assert.match(html, /<h3>🧩 Ejercicio 1<\/h3>/);
+  assert.match(prepared, /^### Ejercicio 1\n\nCrear una aplicación\.$/m);
+  assert.match(prepared, /^### Ejercicio 2\n\nModificar el componente\.$/m);
+  assert.match(html, /<h3>Ejercicio 1<\/h3>/);
+  assert.doesNotMatch(html, /\p{Extended_Pictographic}/u);
 });
 
 test('shows only exercise prompts from a practice transcription', () => {
@@ -129,9 +137,9 @@ test('shows only exercise prompts from a practice transcription', () => {
   const prepared = prepareLessonContent(markdown, 'practice');
 
   assert.doesNotMatch(prepared, /INTRODUCCIÓN|Long copied explanation|MATERIALES|FORMATO DE ENTREGA/);
-  assert.match(prepared, /### 🧩 Ejercicio 1/);
+  assert.match(prepared, /### Ejercicio 1/);
   assert.match(prepared, /Validar los campos antes de enviarlo/);
-  assert.match(prepared, /### 🧩 Ejercicio 2/);
+  assert.match(prepared, /### Ejercicio 2/);
 });
 
 test('extracts exercise sections from every source practice document', () => {
@@ -147,6 +155,7 @@ test('extracts exercise sections from every source practice document', () => {
     const prepared = prepareLessonContent(readLessonBody(file), 'practice');
     assert.ok(prepared.trim(), `${file} should retain its exercise prompts`);
     assert.doesNotMatch(prepared, /^\s*(?:INTRODUCCIÓN|MATERIALES|CRITERIOS DE EVALUACIÓN|FORMATO DE ENTREGA|> Página \d+.*?)\s*$/im, `${file} should exclude copied context and delivery details`);
+    assert.doesNotMatch(prepared, /\p{Extended_Pictographic}/u, `${file} should not add decorative emoji to exercises`);
   }
 });
 
@@ -212,10 +221,11 @@ test('keeps long transcriptions collapsed below their summaries and PDF sources'
   }
 });
 
-test('renders practice section headings with an exercise marker', () => {
+test('renders practice headings without decorative emoji', () => {
   const page = readBuiltPage('tema/2/practica/tema-4-practice-01/index.html');
 
-  assert.ok(page.includes('🧩 Ejercicio 1'));
+  assert.ok(page.includes('Ejercicio 1'));
+  assert.doesNotMatch(page, /\p{Extended_Pictographic}/u);
   assert.ok(page.includes('Realizar un ejercicio similar al ejemplo guía'));
   assert.doesNotMatch(page, /INTRODUCCIÓN|MATERIALES|FORMATO DE ENTREGA/);
 });

@@ -3,11 +3,13 @@ const administrationHeading = /^\s*(?:MATERIALES|CRITERIOS DE EVALUACI[ÓO]N|FOR
 const numberedExercise = /^[ \t]*(\d+)(?:\s*(?:º|°)\s*)?\s*(?:[.)]|[-–—])?\s*[-–—]?\s*(\S.*)$/;
 const pageMarker = /^\s*(?:>\s*)?P[ÁA]GINA\s+\d+\s*(?:·|DE\b)/i;
 const markdownFence = /^\s*(`{3,}|~{3,})/;
+const numberedSectionHeading = /^\s*(\d+(?:\.\d+){1,3}\.?)[ \t]+(\S.*)$/;
+const numberedUppercaseHeading = /^\s*(\d+)\.\s+(\S.*)$/;
 const codePatterns = [
   { language: 'php', pattern: /^\s*(?:&lt;|<)\?php\b/i },
   { language: 'html', pattern: /^\s*(?:&lt;|<)\s*(?:\/?[a-z][\w:-]*\b|!doctype\b|!--)/i },
   { language: 'javascript', pattern: /^\s*(?:\$\s*\(|jQuery\s*\()/ },
-  { language: 'javascript', pattern: /^\s*(?:(?:async\s+)?function\b|(?:var|let|const|class|interface|type)\s+|(?:if|for|while|switch|catch|try)\s*\(|return\b|(?:alert|prompt|confirm|console\.|document\.|window\.|XMLHttpRequest\b|addEventListener\b|setTimeout\b|setInterval\b|new\s+[A-Z]\w*\b)|[$\w.[\]'"`]+\s*\([^)]*\)\s*;?\s*$|[$\w.[\]'"`]+\s*(?:=|\+=|-=|\+\+|--)\s*.+;?\s*$|\/\/|\/\*|\*\/|[{}]\s*;?\s*$)/ },
+  { language: 'javascript', pattern: /^\s*(?:(?:async\s+)?function\b|(?:var|let|const|class|interface|type)\s+|(?:else\s+)?if\s*\(|(?:for|while|switch|catch|try)\s*\(|return\b|(?:alert|prompt|confirm|console\.|document\.|window\.|XMLHttpRequest\b|addEventListener\b|setTimeout\b|setInterval\b|new\s+[A-Z]\w*\b)|[$\w.[\]'"`]+\s*\([^)]*\)\s*;?\s*$|[$\w.[\]'"`]+\s*(?:=|\+=|-=|\+\+|--)\s*.+;?\s*$|[$\w.]+\([^)]*\)(?:\.[\w$]+|\[[^\]]+\])+\s*(?:=|\+=|-=)\s*.+;?\s*$|\/\/|\/\*|\*\/|[{}]\s*;?\s*$)/ },
   { language: 'css', pattern: /^\s*(?:[.#]?[\w-]+(?:\s*[>+~]\s*[.#]?[\w-]+)*\s*\{|[\w-]+\s*:\s*[^:;]+;\s*$)/ },
 ];
 
@@ -65,7 +67,7 @@ function formatCodeExamples(content) {
     index += 1;
     while (index < lines.length && !markdownFence.test(lines[index]) && !pageMarker.test(lines[index])) {
       if (!lines[index].trim()) {
-        if (index + 1 < lines.length && codeLanguage(lines[index + 1])) {
+        if (index + 1 < lines.length && codeLanguage(lines[index + 1]) === language) {
           codeLines.push('');
           index += 1;
           continue;
@@ -84,8 +86,112 @@ function formatCodeExamples(content) {
   return formatted.join('\n');
 }
 
+function formatNumberedSectionHeadings(content) {
+  const lines = content.split('\n');
+  const formatted = [];
+  let fenceCharacter;
+  let firstPageContentPending = false;
+
+  const isUppercaseTitle = (value) => {
+    const title = value.trim();
+    return title.length <= 80
+      && title.split(/\s+/).length <= 8
+      && /[A-ZÁÉÍÓÚÜÑ]/.test(title)
+      && title === title.toLocaleUpperCase('es')
+      && !/^(?:PULSAR|ESTA LISTA|EJEMPLO\b)/i.test(title);
+  };
+  const isPageTitle = (value) => value.length <= 80
+    && value.split(/\s+/).length <= 10
+    && /^[A-ZÁÉÍÓÚÜÑ]/.test(value)
+    && /[a-záéíóúüñ]/.test(value)
+    && !/[.!?]$/.test(value)
+    && !/página\s+\d+/i.test(value);
+
+  for (let index = 0; index < lines.length;) {
+    const line = lines[index];
+    const page = line.match(pageMarker) && line.match(/P[ÁA]GINA\s+(\d+)/i);
+    if (page) {
+      firstPageContentPending = Number(page[1]) === 1;
+      formatted.push(line);
+      index += 1;
+      continue;
+    }
+
+    const fence = line.match(markdownFence);
+    if (fence) {
+      if (!fenceCharacter) fenceCharacter = fence[1][0];
+      else if (fence[1][0] === fenceCharacter) fenceCharacter = undefined;
+      firstPageContentPending = false;
+      formatted.push(line);
+      index += 1;
+      continue;
+    }
+    if (fenceCharacter) {
+      formatted.push(line);
+      index += 1;
+      continue;
+    }
+
+    if (firstPageContentPending && !line.trim()) {
+      formatted.push(line);
+      index += 1;
+      continue;
+    }
+    if (firstPageContentPending) {
+      firstPageContentPending = false;
+      if (isPageTitle(line.trim())) {
+        formatted.push(`## ${line.trim()}`);
+        index += 1;
+        continue;
+      }
+    }
+
+    const section = line.match(numberedSectionHeading);
+    if (section) {
+      const number = section[1].replace(/\.$/, '');
+      const depth = Math.min(4, number.split('.').length);
+      formatted.push(`${'#'.repeat(depth)} ${number}. ${section[2].trim()}`);
+      index += 1;
+      continue;
+    }
+
+    const uppercaseHeading = line.match(numberedUppercaseHeading);
+    const title = uppercaseHeading?.[2].trim();
+    const nextLine = lines[index + 1] ?? '';
+    const currentIndent = line.match(/^[ \t]*/)[0].length;
+    const nextIndent = nextLine.match(/^[ \t]*/)[0].length;
+    const hasIndentedSublist = nextLine.trim() && nextIndent > currentIndent && /^\s*\d+[.)]/.test(nextLine);
+    const isNumberedTitle = title && (isUppercaseTitle(title)
+      || (title.length <= 80 && /^[A-ZÁÉÍÓÚÜÑ]/.test(title) && /[a-záéíóúüñ]/.test(title)
+        && (/[.!?]$/.test(title) || hasIndentedSublist)));
+
+    if (uppercaseHeading && isNumberedTitle) {
+      const title = [uppercaseHeading[2].trim()];
+      let nextLine = index + 1;
+      while (nextLine < lines.length && lines[nextLine].trim() && isUppercaseTitle(lines[nextLine].trim())) {
+        title.push(lines[nextLine].trim());
+        nextLine += 1;
+      }
+      formatted.push(`## ${uppercaseHeading[1]}. ${title.join(' ')}`);
+      index = nextLine;
+      continue;
+    }
+
+    if (isUppercaseTitle(line)) {
+      formatted.push(`## ${line.trim()}`);
+      index += 1;
+      continue;
+    }
+
+    formatted.push(line);
+    index += 1;
+  }
+
+  return formatted.join('\n');
+}
+
 export function prepareLessonContent(content, type) {
-  if (type !== 'practice') return formatCodeExamples(content);
+  if (type !== 'practice') return formatNumberedSectionHeadings(formatCodeExamples(content));
 
   const lines = content.split('\n');
   const start = lines.findIndex((line) => exerciseStart.test(line));
@@ -104,7 +210,7 @@ export function prepareLessonContent(content, type) {
     const item = line.match(numberedExercise);
     if (item) {
       hasNumberedExercises = true;
-      exercises.push(`### 🧩 Ejercicio ${item[1]}`, '', item[2].trim());
+      exercises.push(`### Ejercicio ${item[1]}`, '', item[2].trim());
       continue;
     }
     exercises.push(line);
@@ -112,5 +218,5 @@ export function prepareLessonContent(content, type) {
 
   const prepared = exercises.join('\n').trim();
   if (!prepared) return '';
-  return hasNumberedExercises ? prepared : `## 🧩 Actividad\n\n${prepared}`;
+  return hasNumberedExercises ? prepared : `## Actividad\n\n${prepared}`;
 }
