@@ -4,7 +4,9 @@ const numberedExercise = /^[ \t]*(\d+)(?:\s*(?:º|°)\s*)?\s*(?:[.)]|[-–—])?
 const pageMarker = /^\s*(?:>\s*)?P[ÁA]GINA\s+\d+\s*(?:·|DE\b)/i;
 const markdownFence = /^\s*(`{3,}|~{3,})/;
 const codePatterns = [
-  { language: 'html', pattern: /^\s*(?:&lt;|<)\s*\/?(?:[a-z][\w:-]*|!doctype)\b/i },
+  { language: 'php', pattern: /^\s*(?:&lt;|<)\?php\b/i },
+  { language: 'html', pattern: /^\s*(?:&lt;|<)\s*(?:\/?[a-z][\w:-]*\b|!doctype\b|!--)/i },
+  { language: 'javascript', pattern: /^\s*(?:\$\s*\(|jQuery\s*\()/ },
   { language: 'javascript', pattern: /^\s*(?:(?:async\s+)?function\b|(?:var|let|const|class|interface|type)\s+|(?:if|for|while|switch|catch|try)\s*\(|return\b|(?:alert|prompt|confirm|console\.|document\.|window\.|XMLHttpRequest\b|addEventListener\b|setTimeout\b|setInterval\b|new\s+[A-Z]\w*\b)|[$\w.[\]'"`]+\s*\([^)]*\)\s*;?\s*$|[$\w.[\]'"`]+\s*(?:=|\+=|-=|\+\+|--)\s*.+;?\s*$|\/\/|\/\*|\*\/|[{}]\s*;?\s*$)/ },
   { language: 'css', pattern: /^\s*(?:[.#]?[\w-]+(?:\s*[>+~]\s*[.#]?[\w-]+)*\s*\{|[\w-]+\s*:\s*[^:;]+;\s*$)/ },
 ];
@@ -15,7 +17,9 @@ function codeLanguage(line) {
 
 function isCodeContinuation(line) {
   return /^\s*[\w:-]+\s*=\s*[^=].*[)>;]\s*$/.test(line)
-    || /^\s*(?:else\s*\{|\}\s*else\s*\{|\}\s*catch\b|\}\s*finally\b|[,;)]\s*)$/.test(line);
+    || /^\s*[})]+;?\s*$/.test(line)
+    || /^\s*(?:\?>|-->)\s*$/.test(line)
+    || /^\s*(?:else\s*\{|\}\s*else\s*\{|\}\s*catch\b|\}\s*finally\b|[,;)]\s*)\s*$/.test(line);
 }
 
 function decodeCodeEntities(line) {

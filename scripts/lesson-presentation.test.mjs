@@ -83,10 +83,24 @@ test('formats escaped HTML examples from source PDFs as code blocks', async () =
 test('formats code examples in actual source PDF transcriptions', async () => {
   const javascript = await marked.parse(prepareLessonContent(readLessonBody('tema-2-theory-03.md'), 'theory'));
   const dom = await marked.parse(prepareLessonContent(readLessonBody('tema-2-theory-07.md'), 'theory'));
+  const htmlExamples = prepareLessonContent(readLessonBody('tema-2-theory-05.md'), 'theory');
+  const jquery = prepareLessonContent(readLessonBody('tema-3-theory-03.md'), 'theory');
+  const htmlCodeBlocks = [...htmlExamples.matchAll(/```html\n([\s\S]*?)\n```/g)].map((match) => match[1]);
+  const jqueryCodeBlocks = [...jquery.matchAll(/```javascript\n([\s\S]*?)\n```/g)].map((match) => match[1]);
+  const phpCodeBlocks = [...jquery.matchAll(/```php\n([\s\S]*?)\n```/g)].map((match) => match[1]);
 
   assert.match(javascript, /<pre><code class="language-html">[\s\S]*&lt;html&gt;/);
   assert.match(javascript, /<pre><code class="language-javascript">[\s\S]*function nombre_funcion/);
   assert.match(dom, /<pre><code class="language-javascript">[\s\S]*var tabla = document\.getElementById/);
+  assert.ok(jqueryCodeBlocks.some((block) => block.includes('$("#capa").mouseenter(function(evento){')
+    && block.includes('$("#mensaje").css("display", "block");')
+    && block.includes('$("#capa").mouseleave(function(evento){')
+    && block.includes('});')), 'jQuery event handlers should be formatted as one JavaScript code block');
+  assert.ok(htmlCodeBlocks.some((block) => block.includes('<!--\nfunction validatePass(campo) {')
+    && block.includes('//-->')), 'HTML comments should not split embedded script examples');
+  assert.ok(phpCodeBlocks.some((block) => block.includes('<?php')
+    && block.includes('sleep(3);')
+    && block.includes('?>')), 'PHP examples should be formatted as PHP code blocks');
 });
 
 test('formats hyphenated exercise numbers with clear headings', async () => {
