@@ -9,7 +9,8 @@ const codePatterns = [
   { language: 'php', pattern: /^\s*(?:&lt;|<)\?php\b/i },
   { language: 'html', pattern: /^\s*(?:&lt;|<)\s*(?:\/?[a-z][\w:-]*\b|!doctype\b|!--)/i },
   { language: 'javascript', pattern: /^\s*(?:\$\s*\(|jQuery\s*\()/ },
-  { language: 'javascript', pattern: /^\s*(?:(?:async\s+)?function\b|(?:var|let|const|class|interface|type)\s+|(?:else\s+)?if\s*\(|(?:for|while|switch|catch|try)\s*\(|return\b|(?:alert|prompt|confirm|console\.|document\.|window\.|XMLHttpRequest\b|addEventListener\b|setTimeout\b|setInterval\b|new\s+[A-Z]\w*\b)|[$\w.[\]'"`]+\s*\([^)]*\)\s*;?\s*$|[$\w.[\]'"`]+\s*(?:=|\+=|-=|\+\+|--)\s*.+;?\s*$|[$\w.]+\([^)]*\)(?:\.[\w$]+|\[[^\]]+\])+\s*(?:=|\+=|-=)\s*.+;?\s*$|\/\/|\/\*|\*\/|[{}]\s*;?\s*$)/ },
+  { language: 'javascript', pattern: /^\s*(?:\}\);|\}\)\([^)]*\);)\s*$/ },
+  { language: 'javascript', pattern: /^\s*(?:(?:async\s+)?function\b|(?:var|let|const|class|interface|type)\s+|(?:else\s+)?if\s*\(|(?:for|while|switch|catch|try)\s*\(|return\b|(?:alert|prompt|confirm|console\.|document\.|window\.|XMLHttpRequest\b|addEventListener\b|setTimeout\b|setInterval\b|new\s+[A-Z]\w*\b)|[$\w.[\]'"`]+\s*\([^)]*$|[$\w.[\]'"`]+\s*\([^)]*\)\s*;?\s*$|[$\w.[\]'"`]+\s*(?:=|\+=|-=|\+\+|--)\s*.+;?\s*$|[$\w.]+\([^)]*\)(?:\.[\w$]+|\[[^\]]+\])+\s*(?:=|\+=|-=)\s*.+;?\s*$|\/\/|\/\*|\*\/|[{}]\s*;?\s*$)/ },
   { language: 'css', pattern: /^\s*(?:[.#]?[\w-]+(?:\s*[>+~]\s*[.#]?[\w-]+)*\s*\{|[\w-]+\s*:\s*[^:;]+;\s*$)/ },
 ];
 
@@ -20,8 +21,33 @@ function codeLanguage(line) {
 function isCodeContinuation(line) {
   return /^\s*[\w:-]+\s*=\s*[^=].*[)>;]\s*$/.test(line)
     || /^\s*[})]+;?\s*$/.test(line)
+    || /^\s*\}\)\s*\([^)]*\);\s*$/.test(line)
     || /^\s*(?:\?>|-->)\s*$/.test(line)
     || /^\s*(?:else\s*\{|\}\s*else\s*\{|\}\s*catch\b|\}\s*finally\b|[,;)]\s*)\s*$/.test(line);
+}
+
+function hasIncompleteJavaScript(line) {
+  let quote;
+  let escaped = false;
+  const openDelimiters = [];
+  const quotePairs = { '"': '"', "'": "'", '`': '`', '“': '”', '‘': '’' };
+
+  for (let index = 0; index < line.length; index += 1) {
+    const character = line[index];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (character === '\\') escaped = true;
+      else if (character === quotePairs[quote]) quote = undefined;
+      continue;
+    }
+    if (character === '/' && line[index + 1] === '/') break;
+    if (quotePairs[character]) quote = character;
+    else if (character === '(' || character === '[') openDelimiters.push(character);
+    else if ((character === ')' && openDelimiters.at(-1) === '(')
+      || (character === ']' && openDelimiters.at(-1) === '[')) openDelimiters.pop();
+  }
+
+  return Boolean(quote || openDelimiters.length || /[=+*/.,]\s*$/.test(line));
 }
 
 function decodeCodeEntities(line) {
@@ -40,6 +66,7 @@ function removeCommonIndent(lines) {
 function formatCodeExamples(content) {
   const lines = content.split('\n');
   const formatted = [];
+  let pendingJavaScriptContinuation = false;
 
   for (let index = 0; index < lines.length;) {
     const fence = lines[index].match(markdownFence);
@@ -56,23 +83,48 @@ function formatCodeExamples(content) {
       continue;
     }
 
-    const language = codeLanguage(lines[index]);
-    if (!language) {
+    if (pageMarker.test(lines[index]) || (!lines[index].trim() && pendingJavaScriptContinuation)) {
       formatted.push(lines[index]);
       index += 1;
       continue;
     }
 
+    const language = codeLanguage(lines[index]) ?? (pendingJavaScriptContinuation ? 'javascript' : undefined);
+    if (!language) {
+      formatted.push(lines[index]);
+      index += 1;
+      continue;
+    }
+    pendingJavaScriptContinuation = false;
+
     const codeLines = [lines[index]];
     index += 1;
-    while (index < lines.length && !markdownFence.test(lines[index]) && !pageMarker.test(lines[index])) {
+    while (index < lines.length && !markdownFence.test(lines[index])) {
+      if (pageMarker.test(lines[index])) {
+        const currentLanguage = codeLanguage(codeLines.at(-1)) ?? language;
+        pendingJavaScriptContinuation = currentLanguage === 'javascript' && hasIncompleteJavaScript(codeLines.at(-1));
+        break;
+      }
       if (!lines[index].trim()) {
-        if (index + 1 < lines.length && codeLanguage(lines[index + 1]) === language) {
+        const currentLanguage = codeLanguage(codeLines.at(-1)) ?? language;
+        if (currentLanguage === 'javascript' && hasIncompleteJavaScript(codeLines.at(-1))) {
+          index += 1;
+          continue;
+        }
+        if (index + 1 < lines.length
+          && (codeLanguage(lines[index + 1]) === language || isCodeContinuation(lines[index + 1]))) {
           codeLines.push('');
           index += 1;
           continue;
         }
         break;
+      }
+      const currentLanguage = codeLanguage(codeLines.at(-1)) ?? language;
+      if (currentLanguage === 'javascript' && (hasIncompleteJavaScript(codeLines.at(-1))
+        || /^\s*[+*/.,]/.test(lines[index]))) {
+        codeLines[codeLines.length - 1] = `${codeLines.at(-1).trimEnd()} ${lines[index].trim()}`;
+        index += 1;
+        continue;
       }
       if (!codeLanguage(lines[index]) && !isCodeContinuation(lines[index])) break;
       codeLines.push(lines[index]);

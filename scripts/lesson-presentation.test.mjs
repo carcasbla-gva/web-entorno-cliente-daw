@@ -64,6 +64,76 @@ test('formats JavaScript examples in theory transcriptions as code blocks', asyn
   assert.match(html, /<\/code><\/pre>\s*<p>Este párrafo explica/);
 });
 
+test('keeps PDF-wrapped JavaScript alert strings inside the code block', async () => {
+  const markdown = [
+    'function mostrarMensaje() {',
+    'alert("Un mensaje que continúa',
+    'en la línea siguiente");',
+    '}',
+  ].join('\n');
+  const html = await marked.parse(prepareLessonContent(markdown, 'theory'));
+
+  assert.match(html, /<pre><code class="language-javascript">[\s\S]*alert\(&quot;Un mensaje que continúa en la línea siguiente&quot;\);[\s\S]*<\/code><\/pre>/);
+  assert.doesNotMatch(html, /<p>en la línea siguiente/);
+});
+
+test('keeps wrapped JavaScript arguments and continuations in code blocks', async () => {
+  const markdown = [
+    'var color = window.getComputedStyle(element,',
+    "'').getPropertyValue('color');",
+    'alert("Global " +global +',
+    '+local);',
+    'alert("A message split at a PDF page',
+    '> Página 2 · ejemplo.pdf',
+    'boundary");',
+  ].join('\n');
+  const html = await marked.parse(prepareLessonContent(markdown, 'theory'));
+  const code = [...html.matchAll(/<pre><code[^>]*>([\s\S]*?)<\/code><\/pre>/g)]
+    .map((match) => match[1].replace(/&quot;/g, '"').replace(/&#39;/g, "'"))
+    .join('\n');
+
+  assert.ok(code.includes("getComputedStyle(element, '').getPropertyValue('color');"));
+  assert.ok(code.includes('alert("Global " +global + +local);'));
+  assert.ok(code.includes('boundary");'));
+  assert.doesNotMatch(html, /<p>boundary/);
+});
+
+test('keeps wrapped code fragments from source PDFs inside code blocks', async () => {
+  const snippets = [
+    ['tema-2-theory-01.md', 'mensajes");'],
+    ['tema-2-theory-02.md', "'').getPropertyValue('color');"],
+    ['tema-2-theory-03.md', '+local_uno);'],
+    ['tema-2-theory-03.md', 'caja”);'],
+    ['tema-2-theory-03.md', 'botón");'],
+    ['tema-2-theory-03.md', 'milisegundos);'],
+    ['tema-2-theory-03.md', '+urlactual);'],
+    ['tema-2-theory-03.md', '+urlantes);'],
+    ['tema-2-theory-03.md', '"+contra.charAt(0));'],
+    ['tema-3-theory-03.md', 'llevarte a DesarrolloWeb.com");'],
+  ];
+
+  for (const [file, snippet] of snippets) {
+    const markdown = prepareLessonContent(readLessonBody(file), 'theory');
+    const html = await marked.parse(markdown);
+    const code = [...html.matchAll(/<pre><code[^>]*>([\s\S]*?)<\/code><\/pre>/g)]
+      .map((match) => match[1].replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'))
+      .join('\n');
+
+    assert.ok(code.includes(snippet), `${file} should keep ${snippet} inside a code block`);
+  }
+});
+
+test('renders the complete alert example inside a code block on the reported page', () => {
+  const page = readBuiltPage('tema/1/teoria/tema-2-theory-01/index.html');
+  const codeBlocks = [...page.matchAll(/<pre\b[\s\S]*?<\/pre>/g)]
+    .map((match) => match[0].replace(/<[^>]*>/g, '').replace(/&quot;/g, '"'));
+  const paragraphs = [...page.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)]
+    .map((match) => match[1].replace(/<[^>]*>/g, '').replace(/&quot;/g, '"'));
+
+  assert.ok(codeBlocks.some((block) => block.includes('alert("Has pulsado el ratón y por eso se muestran estos mensajes");')));
+  assert.ok(paragraphs.every((paragraph) => !paragraph.includes('mensajes");')));
+});
+
 test('formats escaped HTML examples from source PDFs as code blocks', async () => {
   const markdown = [
     'Ejemplo de estructura HTML:',
@@ -108,6 +178,7 @@ test('formats code examples in actual source PDF transcriptions', async () => {
   assert.ok(phpCodeBlocks.some((block) => block.includes('<?php')
     && block.includes('sleep(3);')
     && block.includes('?>')), 'PHP examples should be formatted as PHP code blocks');
+  assert.doesNotMatch(await marked.parse(jquery), /<p>(?:\}\);|\}\)\(jQuery\);)<\/p>/, 'jQuery closing lines should not render as plain paragraphs');
 });
 
 test('formats hyphenated exercise numbers with clear headings', async () => {
