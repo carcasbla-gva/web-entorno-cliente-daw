@@ -20,7 +20,7 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
       </nav>
     </header>
     <main id="contenido" class="mx-auto w-full max-w-7xl flex-1 px-5 py-10"><slot /></main>
-    <footer class="border-t border-line"><div class="mx-auto max-w-7xl px-5 py-6 text-sm text-muted">Entorno Cliente · Desarrollo de Aplicaciones Web <span class="float-right">Material de consulta · Entregas por Aules</span></div></footer>
+    <footer class="border-t border-line"><div class="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between"><span>Entorno Cliente · Desarrollo de Aplicaciones Web</span><div class="flex items-center justify-between gap-4 sm:justify-end"><span>Material de consulta · Entregas por Aules</span><img src={`${base}Caminas.jpeg`} alt="Institut d’Educació Secundària El Caminàs" width="170" height="37" class="h-auto w-36 rounded-sm bg-white p-1 sm:w-40" /></div></div></footer>
     <script is:inline>const button=document.getElementById('theme-toggle'); const updateThemeButton=()=>button?.setAttribute('aria-pressed',String(document.documentElement.classList.contains('dark'))); updateThemeButton(); button?.addEventListener('click',()=>{const dark=document.documentElement.classList.toggle('dark'); try{localStorage.theme=dark?'dark':'light'}catch{} updateThemeButton();});</script>
   </body>
 </html>
