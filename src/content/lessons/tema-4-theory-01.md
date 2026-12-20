@@ -3,6 +3,8 @@ title: "Enlaces de Interes"
 topic: 4
 type: "theory"
 description: "Transcripción de Enlaces de Interes; cotejo visual pendiente."
+summary:
+  - "Ofrece ejemplos y recursos para leer datos XML y JSON desde Ajax."
 order: 1
 sources:
   - "Ajax/Teoria/Enlaces de Interes.pdf"

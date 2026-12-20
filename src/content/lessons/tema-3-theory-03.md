@@ -3,6 +3,11 @@ title: "jQuery"
 topic: 3
 type: "theory"
 description: "Transcripción de jQuery; cotejo visual pendiente."
+summary:
+  - "Explica cómo jQuery simplifica la selección y modificación de elementos del DOM y la gestión de eventos."
+  - "Presenta efectos, animaciones e interacciones para crear interfaces dinámicas."
+  - "Incluye Ajax, plugins y ejemplos prácticos para ampliar las funcionalidades de una página."
+  - "El manual trata versiones antiguas de jQuery; contrastá las APIs con documentación actual."
 order: 3
 sources:
   - "JQuery/Teoria/jQuery.pdf"

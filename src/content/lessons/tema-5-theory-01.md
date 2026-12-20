@@ -3,6 +3,9 @@ title: "Teoriageneralbloque4"
 topic: 5
 type: "theory"
 description: "Transcripción de Teoriageneralbloque4; cotejo visual pendiente."
+summary:
+  - "Reúne referencias introductorias sobre ECMAScript, JavaScript y TypeScript."
+  - "Incluye enlaces sobre versiones del lenguaje y conceptos básicos de TypeScript."
 order: 1
 sources:
   - "Typescript/Teoria/Teoriageneralbloque4.pdf"

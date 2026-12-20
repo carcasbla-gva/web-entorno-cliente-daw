@@ -3,6 +3,11 @@ title: "Curso de JavaScript"
 topic: 2
 type: "theory"
 description: "Transcripción de Curso de JavaScript; cotejo visual pendiente."
+summary:
+  - "Presenta JavaScript en páginas HTML y explica cómo se organizan los scripts y se ejecutan mediante funciones y eventos."
+  - "Repasa variables, operadores, entrada de datos y estructuras de control para construir programas sencillos."
+  - "Introduce arrays, controles y objetos del navegador, junto con métodos básicos para fechas, matemáticas y cadenas."
+  - "El PDF conserva ejemplos y terminología antiguos; contrastá las APIs con documentación actual."
 order: 3
 sources:
   - "JavaScript/Teoria/Curso de JavaScript.pdf"

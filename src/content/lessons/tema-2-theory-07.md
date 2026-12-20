@@ -3,6 +3,9 @@ title: "Tablas HTML en DOM"
 topic: 2
 type: "theory"
 description: "Transcripción de Tablas HTML en DOM; cotejo visual pendiente."
+summary:
+  - "Presenta las propiedades y métodos DOM para consultar, insertar y eliminar filas y celdas de tablas HTML."
+  - "Incluye ejemplos para recorrer tablas y leer o modificar sus contenidos."
 order: 7
 sources:
   - "JavaScript/Teoria/Tablas HTML en DOM.pdf"

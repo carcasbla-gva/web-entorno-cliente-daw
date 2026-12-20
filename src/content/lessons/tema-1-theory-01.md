@@ -3,6 +3,9 @@ title: "Herramientas front end"
 topic: 1
 type: "theory"
 description: "Transcripción de Herramientas front end; cotejo visual pendiente."
+summary:
+  - "Reúne recursos para conocer herramientas habituales del desarrollo Frontend."
+  - "Agrupa referencias sobre linters, bundlers, task runners, editores y gestores de paquetes."
 order: 1
 sources:
   - "Herramientas Frontend/Teoria/Herramientas front-end.pdf"

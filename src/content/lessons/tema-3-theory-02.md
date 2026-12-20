@@ -3,6 +3,8 @@ title: "enlacesdeinteresjquery"
 topic: 3
 type: "theory"
 description: "Transcripción de enlacesdeinteresjquery; cotejo visual pendiente."
+summary:
+  - "Reúne enlaces a la página oficial de jQuery, manuales y tutoriales introductorios."
 order: 2
 sources:
   - "JQuery/Teoria/enlacesdeinteresjquery.pdf"

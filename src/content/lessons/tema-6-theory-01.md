@@ -3,6 +3,8 @@ title: "Enlaces de interes Angular"
 topic: 6
 type: "theory"
 description: "Transcripción de Enlaces de interes Angular; cotejo visual pendiente."
+summary:
+  - "Reúne la página oficial de Angular y enlaces a manuales, tutoriales y guías introductorias."
 order: 1
 sources:
   - "Angular/Teoria/Enlaces de interes-Angular.pdf"

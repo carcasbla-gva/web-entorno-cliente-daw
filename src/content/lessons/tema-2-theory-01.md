@@ -3,6 +3,10 @@ title: "AMPLIACIÓN EVENTOS"
 topic: 2
 type: "theory"
 description: "Transcripción de AMPLIACIÓN EVENTOS; cotejo visual pendiente."
+summary:
+  - "Explica cómo se propagan los eventos por el DOM mediante burbujeo, captura y el flujo definido por DOM."
+  - "Compara manejadores de eventos y listeners, incluidos los métodos para asociarlos y quitarlos."
+  - "Incluye ejemplos de propiedades del evento y diferencias históricas entre navegadores; contrastá las APIs con documentación actual."
 order: 1
 sources:
   - "JavaScript/Teoria/AMPLIACIÓN EVENTOS.pdf"

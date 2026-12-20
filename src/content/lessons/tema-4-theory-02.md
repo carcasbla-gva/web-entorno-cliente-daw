@@ -3,6 +3,9 @@ title: "enlacesinteres ajax"
 topic: 4
 type: "theory"
 description: "Transcripción de enlacesinteres ajax; cotejo visual pendiente."
+summary:
+  - "Agrupa recursos de Ajax desde conceptos básicos hasta tutoriales intermedios y avanzados."
+  - "Incluye referencias a XMLHttpRequest y ejemplos de intercambio de datos."
 order: 2
 sources:
   - "Ajax/Teoria/enlacesinteres-ajax.pdf"

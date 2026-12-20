@@ -3,6 +3,9 @@ title: "TypeScript"
 topic: 5
 type: "theory"
 description: "Transcripción de TypeScript; cotejo visual pendiente."
+summary:
+  - "Reúne tutoriales, videos y manuales para comenzar a programar con TypeScript."
+  - "Incluye material de nivel inicial y avanzado para seguir aprendiendo."
 order: 2
 sources:
   - "Typescript/Teoria/TypeScript.pdf"

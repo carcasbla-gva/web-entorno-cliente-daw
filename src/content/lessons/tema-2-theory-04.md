@@ -3,6 +3,9 @@ title: "DOM"
 topic: 2
 type: "theory"
 description: "Transcripción de DOM; cotejo visual pendiente."
+summary:
+  - "Resume formas de localizar elementos, recorrer relaciones entre nodos y crear o modificar elementos del DOM."
+  - "Incluye una referencia breve a addEventListener para asociar eventos."
 order: 4
 sources:
   - "JavaScript/Teoria/DOM.PDF"

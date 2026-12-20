@@ -3,6 +3,8 @@ title: "Ejemplo radiobuttons en jQuery"
 topic: 3
 type: "theory"
 description: "Transcripción de Ejemplo radiobuttons en jQuery; cotejo visual pendiente."
+summary:
+  - "Enlaza un ejemplo para detectar con jQuery qué botón de opción está seleccionado dentro de un grupo."
 order: 1
 sources:
   - "JQuery/Teoria/Ejemplo radiobuttons en jQuery.pdf"

@@ -3,6 +3,10 @@ title: "Atributos en DOM"
 topic: 2
 type: "theory"
 description: "Transcripción de Atributos en DOM; cotejo visual pendiente."
+summary:
+  - "Muestra cómo consultar, modificar y eliminar atributos de elementos mediante métodos del DOM."
+  - "Explica el acceso a propiedades HTML y estilos CSS desde JavaScript, con ejemplos sobre clases y estilos calculados."
+  - "Algunos ejemplos describen navegadores antiguos; consultá la documentación actual para elegir APIs vigentes."
 order: 2
 sources:
   - "JavaScript/Teoria/Atributos en DOM.pdf"

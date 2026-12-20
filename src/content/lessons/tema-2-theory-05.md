@@ -3,6 +3,10 @@ title: "Expresiones regulares 1"
 topic: 2
 type: "theory"
 description: "Transcripción de Expresiones regulares 1; cotejo visual pendiente."
+summary:
+  - "Introduce las expresiones regulares como patrones para buscar, validar y reemplazar texto."
+  - "Repasa su creación, los metacaracteres y las opciones de búsqueda, junto con métodos de RegExp y String."
+  - "Incluye ejemplos de validación; verificá la sintaxis con la documentación actual de JavaScript."
 order: 5
 sources:
   - "JavaScript/Teoria/Expresiones regulares-1.pdf"

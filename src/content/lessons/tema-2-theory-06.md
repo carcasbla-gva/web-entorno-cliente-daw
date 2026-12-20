@@ -3,6 +3,11 @@ title: "introduccion JavaScript"
 topic: 2
 type: "theory"
 description: "Transcripción de introduccion JavaScript; cotejo visual pendiente."
+summary:
+  - "Introduce qué es JavaScript, su historia, sintaxis y cómo incorporarlo en documentos web."
+  - "Desarrolla programación básica y avanzada: variables, tipos, operadores, control de flujo, funciones y alcance."
+  - "Recorre DOM y eventos, manejo de formularios, validación y utilidades del navegador."
+  - "Incluye depuración, recursos y ejercicios resueltos; el libro es de 2009, verificá la vigencia de APIs y ejemplos."
 order: 6
 sources:
   - "JavaScript/Teoria/introduccion JavaScript.pdf"

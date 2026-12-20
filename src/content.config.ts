@@ -17,6 +17,7 @@ const lessons = defineCollection({
   schema: z.object({
     title: z.string(), topic: z.number().int().min(1).max(6),
     type: z.enum(['theory', 'practice']), description: z.string(), order: z.number().int(),
+    summary: z.array(z.string()).optional(),
     sources: z.array(z.string()).default([]), source: z.string().optional(), sourcePages: z.number().optional(),
     extractedPages: z.number().optional(), conversionStatus: z.string().optional(), content: z.string().optional(),
   }),

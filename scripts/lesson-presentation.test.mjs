@@ -1,0 +1,150 @@
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+import { marked } from 'marked';
+import { parse } from 'yaml';
+import { prepareLessonContent } from '../src/utils/lesson-presentation.mjs';
+
+const root = new URL('../', import.meta.url);
+
+function readLesson(name) {
+  const raw = readFileSync(new URL(`src/content/lessons/${name}`, root), 'utf8');
+  const match = raw.match(/^---\s*\n([\s\S]*?)\n---\s*\n/);
+  assert.ok(match, `${name} should include frontmatter`);
+  return parse(match[1]);
+}
+
+function readLessonBody(name) {
+  const raw = readFileSync(new URL(`src/content/lessons/${name}`, root), 'utf8');
+  return raw.replace(/^---\s*\n[\s\S]*?\n---\s*\n/, '');
+}
+
+function readBuiltPage(path) {
+  return readFileSync(fileURLToPath(new URL(`dist/${path}`, root)), 'utf8');
+}
+
+test('marks numbered practice prompts as exercise headings', () => {
+  const markdown = [
+    'INTRODUCCIÓN',
+    'Copied explanation that should be discarded.',
+    'Ejercicios:',
+    '1.- Crear una aplicación.',
+    '2º) Modificar el componente.',
+  ].join('\n');
+  const prepared = prepareLessonContent(markdown, 'practice');
+
+  assert.match(prepared, /^### 🧩 Ejercicio 1$/m);
+  assert.match(prepared, /^### 🧩 Ejercicio 2$/m);
+  assert.doesNotMatch(prepared, /INTRODUCCIÓN|Copied explanation/);
+});
+
+test('leaves theory content unchanged', () => {
+  const markdown = 'PRACTICA 1- INTRODUCCIÓN A AJAX\n';
+
+  assert.equal(prepareLessonContent(markdown, 'theory'), markdown);
+});
+
+test('formats hyphenated exercise numbers with clear headings', async () => {
+  const markdown = '1.-Crear una aplicación.\n2.-Modificar el componente.';
+  const prepared = prepareLessonContent(markdown, 'practice');
+  const html = await marked.parse(prepared);
+
+  assert.match(prepared, /^### 🧩 Ejercicio 1\n\nCrear una aplicación\.$/m);
+  assert.match(prepared, /^### 🧩 Ejercicio 2\n\nModificar el componente\.$/m);
+  assert.match(html, /<h3>🧩 Ejercicio 1<\/h3>/);
+});
+
+test('shows only exercise prompts from a practice transcription', () => {
+  const markdown = [
+    'INTRODUCCIÓN',
+    'Long copied explanation that should not appear.',
+    'Los ejercicios que debéis entregar son los siguientes:',
+    '1º) Crear un formulario básico.',
+    '   - Validar los campos antes de enviarlo.',
+    '2.- Crear una segunda página.',
+    'MATERIALES',
+    'Editor de texto y navegador.',
+    'FORMATO DE ENTREGA',
+    'Enviar un fichero comprimido.',
+  ].join('\n');
+  const prepared = prepareLessonContent(markdown, 'practice');
+
+  assert.doesNotMatch(prepared, /INTRODUCCIÓN|Long copied explanation|MATERIALES|FORMATO DE ENTREGA/);
+  assert.match(prepared, /### 🧩 Ejercicio 1/);
+  assert.match(prepared, /Validar los campos antes de enviarlo/);
+  assert.match(prepared, /### 🧩 Ejercicio 2/);
+});
+
+test('extracts exercise sections from every source practice document', () => {
+  const directory = fileURLToPath(new URL('src/content/lessons/', root));
+  const files = readdirSync(directory).filter((file) => file.endsWith('.md'));
+  const practiceFiles = files.filter((file) => {
+    const lesson = readLesson(file);
+    return lesson.type === 'practice' && Boolean(lesson.source);
+  });
+
+  assert.ok(practiceFiles.length > 0);
+  for (const file of practiceFiles) {
+    const prepared = prepareLessonContent(readLessonBody(file), 'practice');
+    assert.ok(prepared.trim(), `${file} should retain its exercise prompts`);
+    assert.doesNotMatch(prepared, /^\s*(?:INTRODUCCIÓN|MATERIALES|CRITERIOS DE EVALUACIÓN|FORMATO DE ENTREGA|> Página \d+.*?)\s*$/im, `${file} should exclude copied context and delivery details`);
+  }
+});
+
+test('provides short summaries for the three longest theory transcriptions', () => {
+  const documents = [
+    'tema-2-theory-03.md',
+    'tema-2-theory-06.md',
+    'tema-3-theory-03.md',
+  ];
+
+  for (const document of documents) {
+    const summary = readLesson(document).summary;
+    assert.ok(Array.isArray(summary) && summary.length >= 3, `${document} needs a reading summary`);
+    assert.ok(summary.every((item) => item.split(/\s+/).length <= 35), `${document} summary bullets should stay concise`);
+  }
+});
+
+test('provides a concise summary for every source theory document', () => {
+  const directory = fileURLToPath(new URL('src/content/lessons/', root));
+  const files = readdirSync(directory).filter((file) => file.endsWith('.md'));
+  const theoryFiles = files.filter((file) => {
+    const lesson = readLesson(file);
+    return lesson.type === 'theory' && Boolean(lesson.source);
+  });
+
+  for (const file of theoryFiles) {
+    const { summary } = readLesson(file);
+    assert.ok(Array.isArray(summary) && summary.length > 0, `${file} needs a concise summary`);
+    assert.ok(summary.every((item) => item.split(/\s+/).length <= 35), `${file} summary bullets should stay concise`);
+  }
+});
+
+test('shows a presentation on each of the six topic pages', () => {
+  for (let topic = 1; topic <= 6; topic += 1) {
+    assert.match(readBuiltPage(`tema/${topic}/index.html`), /Presentación del tema/, `topic ${topic} needs a presentation`);
+  }
+});
+
+test('keeps long transcriptions collapsed below their summaries and PDF sources', () => {
+  for (const path of [
+    'tema/1/teoria/tema-2-theory-03/index.html',
+    'tema/1/teoria/tema-2-theory-06/index.html',
+    'tema/3/teoria/tema-3-theory-03/index.html',
+  ]) {
+    const page = readBuiltPage(path);
+    assert.match(page, /Resumen de lectura/);
+    assert.match(page, /<details/);
+    assert.match(page, /Transcripción completa/);
+    assert.match(page, /PDF original/);
+  }
+});
+
+test('renders practice section headings with an exercise marker', () => {
+  const page = readBuiltPage('tema/2/practica/tema-4-practice-01/index.html');
+
+  assert.ok(page.includes('🧩 Ejercicio 1'));
+  assert.ok(page.includes('Realizar un ejercicio similar al ejemplo guía'));
+  assert.doesNotMatch(page, /INTRODUCCIÓN|MATERIALES|FORMATO DE ENTREGA/);
+});
