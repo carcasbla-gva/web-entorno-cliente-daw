@@ -28,9 +28,20 @@ const previous = entries[position - 1];
 const next = entries[position + 1];
 const { html, headings } = renderDocumentContent(prepareLessonContent(entry.data.content ?? '', entry.data.type));
 const pageMarkers = [...(entry.data.content ?? '').matchAll(/^> Página (\d+) ·/gm)].map((match) => Number(match[1]));
+const contentDescription = entry.data.type === 'practice' ? 'ejercicios prácticos' : 'apuntes teóricos';
 ---
-<SiteLayout title={`${entry.data.title} · Tema ${topic.id}: ${topic.title}`} description={`${entry.data.title} · PDF transcrito de ${topic.title}`}>
-  <nav aria-label="Migas de pan" class="mb-7 flex flex-wrap items-center gap-2 text-sm text-muted"><a href={base} class="hover:text-violet">Inicio</a><span>/</span><a href={`${base}tema/${topic.id}/`}>Tema {topic.id}: {topic.title}</a><span>/</span><a href={`${base}tema/${topic.id}/${section}/`}>{section === 'teoria' ? 'Teoría' : 'Práctica'}</a><span>/</span><span>{entry.data.title}</span></nav>
+<SiteLayout title={`${entry.data.title} · Tema ${topic.id}: ${topic.title}`} description={`${entry.data.title}: ${contentDescription} del tema ${topic.title}, con transcripción y acceso al PDF fuente completo.`}>
+  <nav aria-label="Migas de pan" class="mb-7 text-sm text-muted">
+    <ol class="flex flex-wrap items-center gap-2">
+      <li><a href={base} class="hover:text-violet">Inicio</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a href={`${base}tema/${topic.id}/`} class="hover:text-violet">Tema {topic.id}: {topic.title}</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a href={`${base}tema/${topic.id}/${section}/`} class="hover:text-violet">{section === 'teoria' ? 'Teoría' : 'Práctica'}</a></li>
+      <li aria-hidden="true">/</li>
+      <li aria-current="page">{entry.data.title}</li>
+    </ol>
+  </nav>
   <header class="mb-7 border-l-4 border-violet pl-4 sm:pl-5"><p class="text-xs font-bold uppercase tracking-widest text-violet sm:text-sm">Tema {topic.id} · {section === 'teoria' ? 'Teoría' : 'Práctica'} · Documento {String(entry.data.order).padStart(2, '0')}</p><h1 class="mt-2 font-display text-2xl font-bold sm:text-3xl">{entry.data.title}</h1><p class="mt-2 break-all text-sm text-muted">{entry.data.source}</p><p class="mt-2 text-sm text-muted">{entry.data.sourcePages ?? 0} páginas · {entry.data.extractedPages ?? 0} con texto extraíble</p></header>
   <aside class="mb-6 rounded-2xl border border-line bg-white p-4 text-sm leading-6 text-muted dark:bg-[#211c29]">{entry.data.type === 'practice' ? 'Aquí se muestran solo los ejercicios. Consultá el PDF original al final para ver el documento completo.' : 'La transcripción automática puede diferir del PDF en su formato, tablas, código e imágenes. Consultá el original para cotejar los detalles.'}</aside>
   {entry.data.summary && <section class="mb-6 rounded-3xl border border-violet-soft bg-violet-soft/30 p-4 shadow-sm sm:mb-8 sm:p-6 md:p-8" aria-labelledby="lesson-summary-heading"><p class="text-xs font-bold uppercase tracking-widest text-violet">Lectura rápida</p><h2 class="mt-2 font-display text-xl font-bold sm:text-2xl" id="lesson-summary-heading">Resumen de lectura</h2><ul class="mt-4 grid gap-3 text-sm leading-6 text-muted">{entry.data.summary.map((item) => <li class="rounded-2xl border border-violet-soft bg-white/70 p-3 dark:bg-[#211c29] sm:p-4">{item}</li>)}</ul></section>}
@@ -61,23 +72,7 @@ const pageMarkers = [...(entry.data.content ?? '').matchAll(/^> Página (\d+) ·
       </div>;
     })}
   </section>}
-  <nav class="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-between">{previous ? <a class="min-w-0 text-sm font-medium text-muted hover:text-violet [overflow-wrap:anywhere]" href={`${base}tema/${topic.id}/${section}/${previous.id}/`}>← {previous.data.title}</a> : <span></span>}{next && <a class="min-w-0 text-sm font-medium text-muted hover:text-violet sm:text-right [overflow-wrap:anywhere]" href={`${base}tema/${topic.id}/${section}/${next.id}/`}>{next.data.title} →</a>}</nav>
+  <nav aria-label="Navegación entre documentos" class="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-between">{previous && <a class="min-w-0 text-sm font-medium text-muted hover:text-violet [overflow-wrap:anywhere]" href={`${base}tema/${topic.id}/${section}/${previous.id}/`}>← {previous.data.title}</a>}{next && <a class="min-w-0 text-sm font-medium text-muted hover:text-violet sm:text-right [overflow-wrap:anywhere]" href={`${base}tema/${topic.id}/${section}/${next.id}/`}>{next.data.title} →</a>}</nav>
 </SiteLayout>
 
-<script>
-  function revealTranscript(hash: string) {
-    const target = document.getElementById(hash.slice(1));
-    const details = target?.closest('details');
-    if (details instanceof HTMLDetailsElement) details.open = true;
-    return target;
-  }
-
-  document.querySelectorAll<HTMLAnchorElement>('a[data-page-index]').forEach((link) => {
-    link.addEventListener('click', () => revealTranscript(link.hash));
-  });
-
-  if (location.hash) {
-    const target = revealTranscript(location.hash);
-    if (target?.closest('details')) requestAnimationFrame(() => target.scrollIntoView());
-  }
-</script>
+<script src="../../../../scripts/document-index.js"></script>

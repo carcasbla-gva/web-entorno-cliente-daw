@@ -28,9 +28,14 @@ export function renderDocumentContent(markdown) {
   const headingCounts = new Map();
   const headings = [];
   let documentTitle;
+  let firstHeadingDepth;
+  let lastHeadingDepth = 1;
 
   renderer.heading = (token) => {
-    const rendered = renderHeading(token);
+    firstHeadingDepth ??= token.depth;
+    const headingDepth = Math.min(token.depth - firstHeadingDepth + 2, lastHeadingDepth + 1, 6);
+    lastHeadingDepth = headingDepth;
+    const rendered = renderHeading({ ...token, depth: headingDepth });
     const innerHtml = rendered.match(/^<h\d[^>]*>([\s\S]*?)<\/h\d>\s*$/)?.[1] ?? token.text;
     const text = decodeHtmlEntities(innerHtml.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
     const baseId = slugifyHeading(text);

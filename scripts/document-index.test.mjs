@@ -84,9 +84,11 @@ test('renders a table of contents with unique, accent-insensitive heading IDs', 
     { text: 'Manipulación del DOM', depth: 2, id: 'manipulacion-del-dom-2' },
     { text: 'Código API', depth: 2, id: 'codigo-api' },
   ]);
-  assert.match(html, /<h2 id="manipulacion-del-dom">Manipulación del DOM<\/h2>/);
-  assert.match(html, /<h3 id="acceso-a-atributos">Acceso a <strong>atributos<\/strong><\/h3>/);
-  assert.doesNotMatch(html, /<h2 id="this-is-not-a-section-heading">/);
+  assert.match(html, /<h2 id="tema">Tema<\/h2>/);
+  assert.match(html, /<h3 id="manipulacion-del-dom">Manipulación del DOM<\/h3>/);
+  assert.match(html, /<h4 id="acceso-a-atributos">Acceso a <strong>atributos<\/strong><\/h4>/);
+  assert.doesNotMatch(html, /<h1\b/);
+  assert.doesNotMatch(html, /<h3 id="this-is-not-a-section-heading">/);
 });
 
 test('uses numbered sections and practice exercises as navigable headings', () => {
@@ -125,7 +127,23 @@ test('uses numbered sections and practice exercises as navigable headings', () =
 });
 
 test('falls back to the document title when there are no internal sections', () => {
-  const { headings } = renderDocumentContent('# Documento breve\n\nUna sola sección de contenido.');
+  const { html, headings } = renderDocumentContent('# Documento breve\n\nUna sola sección de contenido.');
 
   assert.deepEqual(headings, [{ depth: 1, text: 'Documento breve', id: 'documento-breve' }]);
+  assert.match(html, /<h2 id="documento-breve">Documento breve<\/h2>/);
+});
+
+test('starts embedded headings at h2 when source Markdown has no h1', () => {
+  const { html } = renderDocumentContent('## Primera sección\n\n### Sección anidada');
+
+  assert.match(html, /<h2 id="primera-seccion">Primera sección<\/h2>/);
+  assert.match(html, /<h3 id="seccion-anidada">Sección anidada<\/h3>/);
+});
+
+test('normalizes heading gaps in source Markdown without changing document hierarchy', () => {
+  const { html } = renderDocumentContent('# Documento\n\n### Primera sección\n\n#### Sección anidada');
+
+  assert.match(html, /<h2 id="documento">Documento<\/h2>/);
+  assert.match(html, /<h3 id="primera-seccion">Primera sección<\/h3>/);
+  assert.match(html, /<h4 id="seccion-anidada">Sección anidada<\/h4>/);
 });

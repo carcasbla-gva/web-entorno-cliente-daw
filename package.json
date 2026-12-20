@@ -12,6 +12,7 @@
     "test:source-pdfs": "node --test scripts/source-pdfs.test.mjs",
     "test:lesson-presentation": "node --test scripts/lesson-presentation.test.mjs",
     "test:document-index": "node --test scripts/document-index.test.mjs",
+    "test:site-quality": "node --test scripts/site-quality.test.mjs",
     "test:search": "node --test scripts/search.test.mjs",
     "preview": "astro preview",
     "astro": "astro",

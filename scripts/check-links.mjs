@@ -1,4 +1,44 @@
-import fs from 'node:fs'; import path from 'node:path';
-const root='dist'; const issues=[];
-function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())walk(p);else if(p.endsWith('.html')){const html=fs.readFileSync(p,'utf8');for(const m of html.matchAll(/(?:href|src)="([^"]+)"/g)){const u=m[1];if(!u.startsWith('/')||u.startsWith('//')||u.startsWith('http')||u.startsWith('#')||u.startsWith('mailto:')||u.startsWith('data:'))continue;const clean=u.split(/[?#]/)[0].replace(/^\/web-entorno-cliente-daw\/?/,'');if(!clean)continue;const target=path.join(root,clean);if(clean && !fs.existsSync(target)&&!fs.existsSync(`${target}.html`)&&!fs.existsSync(path.join(target,'index.html'))) issues.push(`${p}: ${u}`);}}}}
-walk(root); if(issues.length){console.error('Unresolved local routes:',issues.join('\n'));process.exit(1)} console.log('Local route targets exist.');
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = 'dist';
+const issues = [];
+
+function walk(directory) {
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const file = path.join(directory, entry.name);
+    if (entry.isDirectory()) {
+      walk(file);
+      continue;
+    }
+    if (!file.endsWith('.html')) continue;
+
+    const html = fs.readFileSync(file, 'utf8');
+    for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+      if (!url.startsWith('/') || url.startsWith('//') || url.startsWith('http')
+        || url.startsWith('#') || url.startsWith('mailto:') || url.startsWith('data:')) continue;
+
+      const route = url.split(/[?#]/)[0].replace(/^\/web-entorno-cliente-daw\/?/, '');
+      if (!route) continue;
+
+      let decodedRoute;
+      try {
+        decodedRoute = decodeURIComponent(route).replace(/^\/+/, '');
+      } catch {
+        issues.push(`${file}: invalid encoded route ${url}`);
+        continue;
+      }
+
+      const target = path.join(root, decodedRoute);
+      if (!fs.existsSync(target) && !fs.existsSync(`${target}.html`)
+        && !fs.existsSync(path.join(target, 'index.html'))) issues.push(`${file}: ${url}`);
+    }
+  }
+}
+
+walk(root);
+if (issues.length) {
+  console.error('Unresolved local routes:', issues.join('\n'));
+  process.exit(1);
+}
+console.log('Local route targets exist.');

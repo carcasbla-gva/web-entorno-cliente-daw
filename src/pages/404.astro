@@ -2,4 +2,11 @@
 import SiteLayout from '../layouts/SiteLayout.astro';
 const base=import.meta.env.BASE_URL.endsWith('/')?import.meta.env.BASE_URL:`${import.meta.env.BASE_URL}/`;
 ---
-<SiteLayout title="Página no encontrada"><section class="mx-auto max-w-xl rounded-3xl border border-line bg-white p-10 text-center shadow-sm dark:bg-[#211c29]"><p class="font-display text-sm font-bold uppercase tracking-widest text-violet">404</p><h1 class="mt-3 font-display text-3xl font-bold">Esta página no está</h1><p class="mt-3 leading-7 text-muted">Puede que el enlace haya cambiado. Volvé al inicio y elegí un tema.</p><a class="mt-6 inline-flex rounded-xl bg-[#6d28d9] px-5 py-3 font-semibold text-white hover:bg-[#5b21b6]" href={base}>Ir al inicio</a></section></SiteLayout>
+<SiteLayout title="Página no encontrada" description="La página solicitada no se encuentra en el sitio de consulta de Entorno Cliente. Volvé al inicio para consultar los seis temas y sus documentos.">
+  <section aria-labelledby="not-found-heading" class="mx-auto max-w-xl rounded-3xl border border-line bg-white p-10 text-center shadow-sm dark:bg-[#211c29]">
+    <p class="font-display text-sm font-bold uppercase tracking-widest text-violet">404</p>
+    <h1 id="not-found-heading" class="mt-3 font-display text-3xl font-bold">Esta página no está</h1>
+    <p class="mt-3 leading-7 text-muted">Puede que el enlace haya cambiado. Volvé al inicio y elegí un tema.</p>
+    <a class="mt-6 inline-flex rounded-xl bg-[#6d28d9] px-5 py-3 font-semibold text-white hover:bg-[#5b21b6]" href={base}>Ir al inicio</a>
+  </section>
+</SiteLayout>

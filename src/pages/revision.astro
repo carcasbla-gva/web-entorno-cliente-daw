@@ -1,9 +1,13 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import audit from '../data/audit-checklist.md?raw';
-import { marked } from 'marked';
-const html = await marked.parse(audit);
+import { renderDocumentContent } from '../utils/document-index.mjs';
+const { html } = renderDocumentContent(audit);
 ---
-<SiteLayout title="Revisión de materiales">
- <article class="prose max-w-none rounded-3xl border border-line bg-white p-8 dark:bg-[#211c29]"><h1>Revisión de documentos originales</h1><p>La extracción automática conserva el texto de todas las páginas detectadas. Todavía hace falta cotejar cada transcripción con el PDF, especialmente imágenes, tablas, diagramas, código y formato.</p><div set:html={html}></div></article>
+<SiteLayout title="Revisión de materiales" description="Estado del cotejo de las transcripciones con sus PDF originales: páginas revisadas, pendientes y aspectos que requieren comprobación visual.">
+  <article class="prose max-w-none rounded-3xl border border-line bg-white p-8 dark:bg-[#211c29]">
+    <h1>Revisión de documentos originales</h1>
+    <p>La extracción automática conserva el texto de todas las páginas detectadas. Todavía hace falta cotejar cada transcripción con el PDF, especialmente imágenes, tablas, diagramas, código y formato.</p>
+    <div set:html={html}></div>
+  </article>
 </SiteLayout>

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { copyToClipboard } from './copy-to-clipboard.js';
+import { copyToClipboard } from '../src/scripts/copy-to-clipboard.js';
 
 function createFallbackDocument(copySucceeds = true) {
   let textarea;
