@@ -98,3 +98,16 @@ test('generated pages contain only Astro-bundled module scripts', () => {
     }
   }
 });
+
+test('source PDF embeds adapt to mobile and tablet viewports', () => {
+  const documentPage = fileURLToPath(new URL('../src/pages/tema/[topic]/[section]/[document].astro', import.meta.url));
+  const stylesheet = fileURLToPath(new URL('../src/styles.css', import.meta.url));
+  const source = readFileSync(documentPage, 'utf8');
+  const styles = readFileSync(stylesheet, 'utf8');
+
+  assert.match(source, /class="[^"]*\bsource-pdf-frame\b/);
+  assert.match(source, /class="[^"]*\bsource-pdf-open-link\b/);
+  assert.match(styles, /\.source-pdf-frame\s*\{[^}]*width:\s*100%/s);
+  assert.match(styles, /@media\s*\(max-width:\s*39\.999rem\)[\s\S]*?\.source-pdf-frame\s*\{[^}]*height:\s*min\(/);
+  assert.match(styles, /@media\s*\(min-width:\s*40rem\)\s*and\s*\(max-width:\s*63\.999rem\)[\s\S]*?\.source-pdf-frame\s*\{[^}]*height:\s*min\(/);
+});
